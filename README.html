@@ -1,0 +1,805 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>箴龙表白墙</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: "Microsoft YaHei", sans-serif;
+        }
+        body {
+            background-color: #fef7fb;
+            padding: 20px;
+        }
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+            background-color: #fff;
+            border-radius: 12px;
+            box-shadow: 0 0 10px rgba(255, 182, 193, 0.2);
+            overflow: hidden;
+        }
+        /* 标签页切换 */
+        .tab-nav {
+            display: flex;
+            background-color: #ff99cc;
+        }
+        .tab-btn {
+            flex: 1;
+            padding: 15px;
+            border: none;
+            background: transparent;
+            color: #fff;
+            font-size: 16px;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+        .tab-btn.active {
+            background-color: #ff66b2;
+        }
+        .tab-content {
+            display: none;
+        }
+        .tab-content.active {
+            display: block;
+        }
+        /* 开发者信息区域 */
+        .developer {
+            background-color: #ff99cc;
+            color: #fff;
+            padding: 15px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 15px;
+        }
+        .dev-left {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        .dev-avatar {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            border: 3px solid #fff;
+            object-fit: cover;
+        }
+        .dev-info h2 {
+            font-size: 20px;
+            margin-bottom: 5px;
+            text-shadow: 0 1px 2px rgba(0,0,0,0.1);
+        }
+        .dev-info p {
+            font-size: 14px;
+            opacity: 0.9;
+        }
+        /* 昵称修改+清空记录区域 */
+        .user-actions {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .nickname-set {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        #nickname-input {
+            padding: 5px 8px;
+            border: none;
+            border-radius: 8px;
+            outline: none;
+            font-size: 12px;
+            width: 100px;
+        }
+        #nickname-btn {
+            padding: 5px 12px;
+            border: none;
+            border-radius: 8px;
+            background-color: #fff;
+            color: #ff99cc;
+            cursor: pointer;
+            font-size: 12px;
+        }
+        #clear-btn {
+            padding: 5px 12px;
+            border: none;
+            border-radius: 8px;
+            background-color: #ff66b2;
+            color: #fff;
+            cursor: pointer;
+            font-size: 12px;
+        }
+        /* 聊天区域 */
+        .chat-box {
+            height: 500px;
+            padding: 15px;
+            overflow-y: auto;
+            background-color: #fcf0f5;
+        }
+        .message {
+            margin-bottom: 15px;
+            max-width: 70%;
+        }
+        .message .sender {
+            font-size: 12px;
+            color: #666;
+            margin-bottom: 3px;
+        }
+        .message .time {
+            font-size: 10px;
+            color: #999;
+            text-align: right;
+            margin-bottom: 3px;
+        }
+        .message .content {
+            padding: 10px 15px;
+            border-radius: 18px;
+            word-break: break-all;
+        }
+        .my-message {
+            margin-left: auto;
+        }
+        .my-message .content {
+            background-color: #ff99cc;
+            color: #fff;
+        }
+        .reply-message {
+            background-color: #f8d7da;
+            padding: 5px 10px;
+            border-radius: 8px;
+            font-size: 12px;
+            margin-bottom: 5px;
+            color: #721c24;
+        }
+        .message img {
+            width: 100%;
+            border-radius: 8px;
+            margin-top: 5px;
+            border: 2px solid #fce4ec;
+        }
+        .msg-actions {
+            display: flex;
+            justify-content: flex-end;
+            gap: 8px;
+            margin-top: 5px;
+            font-size: 12px;
+        }
+        .reply-btn, .recall-btn {
+            color: #ff99cc;
+            cursor: pointer;
+        }
+        .recall-btn.disabled {
+            color: #ccc;
+            cursor: not-allowed;
+        }
+        .recalled-msg {
+            font-size: 12px;
+            color: #999;
+            font-style: italic;
+            text-align: right;
+        }
+        /* 发送区域 */
+        .send-area {
+            padding: 15px;
+            border-top: 1px solid #fce4ec;
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+        #msg-input {
+            flex: 1;
+            padding: 10px 15px;
+            border: 1px solid #ffccd5;
+            border-radius: 20px;
+            outline: none;
+            font-size: 14px;
+            background-color: #fff;
+        }
+        #msg-input:focus {
+            border-color: #ff99cc;
+        }
+        #at-btn {
+            padding: 10px 15px;
+            border: none;
+            border-radius: 20px;
+            background-color: #ffb3d9;
+            color: #fff;
+            cursor: pointer;
+            font-size: 14px;
+        }
+        #file-input {
+            display: none;
+        }
+        .btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 20px;
+            background-color: #ff99cc;
+            color: #fff;
+            cursor: pointer;
+            font-size: 14px;
+            transition: background 0.3s;
+        }
+        .btn:hover {
+            background-color: #ff66b2;
+        }
+        .file-btn {
+            background-color: #ffb3d9;
+        }
+        .file-btn:hover {
+            background-color: #ff80c0;
+        }
+        /* 回复遮罩 */
+        .reply-mask {
+            display: none;
+            padding: 8px 15px;
+            background-color: #fce4ec;
+            border-bottom: 1px solid #ffccd5;
+        }
+        .reply-mask span {
+            color: #ff66b2;
+            font-size: 14px;
+        }
+        .reply-mask .close-reply {
+            color: #999;
+            cursor: pointer;
+            margin-left: 10px;
+        }
+        /* 表白墙便签样式 */
+        .wall-header {
+            padding: 20px;
+            background-color: #fcf0f5;
+            border-bottom: 1px solid #ffccd5;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        .search-box {
+            display: flex;
+            gap: 10px;
+        }
+        #search-input {
+            flex: 1;
+            padding: 10px 15px;
+            border: 1px solid #ffccd5;
+            border-radius: 20px;
+            outline: none;
+            font-size: 14px;
+        }
+        #search-btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 20px;
+            background-color: #ff99cc;
+            color: #fff;
+            cursor: pointer;
+        }
+        .publish-box {
+            display: flex;
+            gap: 10px;
+            align-items: flex-end;
+        }
+        #note-input {
+            flex: 1;
+            padding: 10px 15px;
+            border: 1px solid #ffccd5;
+            border-radius: 12px;
+            outline: none;
+            font-size: 14px;
+            resize: none;
+            height: 80px;
+        }
+        #note-file-input {
+            display: none;
+        }
+        .note-file-btn {
+            padding: 8px 12px;
+            border: none;
+            border-radius: 8px;
+            background-color: #ffb3d9;
+            color: #fff;
+            cursor: pointer;
+            font-size: 12px;
+            margin-bottom: 5px;
+        }
+        #note-preview {
+            max-width: 100px;
+            max-height: 100px;
+            margin-top: 8px;
+            border-radius: 4px;
+            display: none;
+        }
+        #publish-btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 12px;
+            background-color: #ff99cc;
+            color: #fff;
+            cursor: pointer;
+            align-self: flex-end;
+        }
+        .wall-content {
+            padding: 20px;
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+            gap: 20px;
+            min-height: 500px;
+            background-color: #fef7fb;
+        }
+        .note-card {
+            background-color: #fff;
+            padding: 15px;
+            border-radius: 12px;
+            box-shadow: 0 2px 8px rgba(255, 153, 204, 0.2);
+            border-left: 4px solid #ff99cc;
+            transition: transform 0.3s;
+            position: relative;
+        }
+        .note-card:hover {
+            transform: translateY(-5px);
+        }
+        .note-author {
+            font-size: 14px;
+            color: #ff66b2;
+            margin-bottom: 8px;
+            font-weight: bold;
+        }
+        .note-content {
+            font-size: 14px;
+            color: #333;
+            line-height: 1.5;
+            margin-bottom: 10px;
+            word-break: break-all;
+        }
+        .note-img {
+            width: 100%;
+            max-height: 180px;
+            object-fit: cover;
+            border-radius: 8px;
+            margin: 8px 0;
+        }
+        .note-time {
+            font-size: 12px;
+            color: #999;
+            text-align: right;
+        }
+        .note-delete {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            font-size: 12px;
+            color: #ff66b2;
+            cursor: pointer;
+            display: none;
+        }
+        .note-card:hover .note-delete {
+            display: block;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- 标签页切换 -->
+        <div class="tab-nav">
+            <button class="tab-btn active" data-tab="chat-tab">聊天区</button>
+            <button class="tab-btn" data-tab="wall-tab">表白墙</button>
+        </div>
+
+        <!-- 聊天页面 -->
+        <div class="tab-content active" id="chat-tab">
+            <!-- 开发者信息+用户操作区块 -->
+            <div class="developer">
+                <div class="dev-left">
+                    <img src="https://p3-hippo-sign.byteimg.com/tos-cn-i-a9yeduch1e/5a119d15215540339990646083907726~tplv-ii0cwwkcx9-resize-crop-v1:0:0:960:960:0:0.jpeg?lk3s=19ff00fe&x-expires=2067585524&x-signature=Z1%2F%2F5w1nLqPZ%2F%2B8kGJ7e8Z8k0u0%3D" alt="开发者头像" class="dev-avatar">
+                    <div class="dev-info">
+                        <h2>箴龙表白墙</h2>
+                        <p>开发者：0 | QQ：629486767</p>
+                    </div>
+                </div>
+                <div class="user-actions">
+                    <div class="nickname-set">
+                        <input type="text" id="nickname-input" placeholder="修改你的昵称">
+                        <button id="nickname-btn">确定</button>
+                    </div>
+                    <button id="clear-btn">清空记录</button>
+                </div>
+            </div>
+            <!-- 回复提示遮罩 -->
+            <div class="reply-mask" id="reply-mask">
+                回复：<span id="reply-target"></span><span class="close-reply" onclick="closeReply()">×</span>
+            </div>
+            <!-- 聊天消息显示区块 -->
+            <div class="chat-box" id="chat-box"></div>
+            <!-- 消息发送区块 -->
+            <div class="send-area">
+                <button id="at-btn">@</button>
+                <input type="text" id="msg-input" placeholder="输入你想表白的话...">
+                <label for="file-input" class="btn file-btn">选择图片</label>
+                <input type="file" id="file-input" accept="image/*">
+                <button class="btn" id="send-btn">发送</button>
+            </div>
+        </div>
+
+        <!-- 表白墙页面 -->
+        <div class="tab-content" id="wall-tab">
+            <div class="wall-header">
+                <div class="search-box">
+                    <input type="text" id="search-input" placeholder="输入关键词搜索表白便签...">
+                    <button id="search-btn">搜索</button>
+                </div>
+                <div class="publish-box">
+                    <textarea id="note-input" placeholder="写下你的表白话语，留下专属便签~"></textarea>
+                    <div>
+                        <label for="note-file-input" class="note-file-btn">选择图片</label>
+                        <input type="file" id="note-file-input" accept="image/*">
+                        <img id="note-preview" alt="图片预览">
+                    </div>
+                    <button id="publish-btn">发布便签</button>
+                </div>
+            </div>
+            <div class="wall-content" id="wall-content"></div>
+        </div>
+    </div>
+
+    <script>
+        // 全局变量 - 聊天相关
+        let userNickname = "访客"; // 默认昵称
+        let replyTarget = null; // 回复目标消息
+        let allMessages = []; // 存储所有聊天消息
+        const RECALL_TIME_LIMIT = 60; // 撤回时间限制（秒）
+        const CHAT_STORAGE_KEY = "zhenlong_love_wall_msgs"; // 聊天存储键名
+        // 全局变量 - 表白墙相关
+        let allNotes = []; // 存储所有表白便签
+        const NOTE_STORAGE_KEY = "zhenlong_love_wall_notes"; // 便签存储键名
+        let noteImgBase64 = ""; // 存储便签图片的Base64编码
+
+        // 获取DOM元素 - 通用
+        const tabBtns = document.querySelectorAll('.tab-btn');
+        const tabContents = document.querySelectorAll('.tab-content');
+        // 获取DOM元素 - 聊天
+        const chatBox = document.getElementById('chat-box');
+        const msgInput = document.getElementById('msg-input');
+        const fileInput = document.getElementById('file-input');
+        const sendBtn = document.getElementById('send-btn');
+        const nicknameInput = document.getElementById('nickname-input');
+        const nicknameBtn = document.getElementById('nickname-btn');
+        const clearBtn = document.getElementById('clear-btn');
+        const atBtn = document.getElementById('at-btn');
+        const replyMask = document.getElementById('reply-mask');
+        const replyTargetSpan = document.getElementById('reply-target');
+        // 获取DOM元素 - 表白墙
+        const searchInput = document.getElementById('search-input');
+        const searchBtn = document.getElementById('search-btn');
+        const noteInput = document.getElementById('note-input');
+        const noteFileInput = document.getElementById('note-file-input');
+        const notePreview = document.getElementById('note-preview');
+        const publishBtn = document.getElementById('publish-btn');
+        const wallContent = document.getElementById('wall-content');
+
+        // 初始化
+        function init() {
+            // 标签页切换
+            tabBtns.forEach(btn => {
+                btn.addEventListener('click', switchTab);
+            });
+            // 初始化聊天
+            initChat();
+            // 初始化表白墙
+            initWall();
+            // 绑定表白墙事件
+            publishBtn.addEventListener('click', publishNote);
+            searchBtn.addEventListener('click', searchNotes);
+            searchInput.addEventListener('keydown', (e) => {
+                if (e.key === 'Enter') searchNotes();
+            });
+            // 绑定便签图片选择与预览事件
+            noteFileInput.addEventListener('change', previewNoteImg);
+        }
+
+        // 标签页切换功能
+        function switchTab(e) {
+            const targetTab = e.target.dataset.tab;
+            // 切换按钮状态
+            tabBtns.forEach(btn => btn.classList.remove('active'));
+            e.target.classList.add('active');
+            // 切换内容区域
+            tabContents.forEach(content => content.classList.remove('active'));
+            document.getElementById(targetTab).classList.add('active');
+        }
+
+        // ===================== 聊天功能 =====================
+        // 初始化聊天
+        function initChat() {
+            const savedMsgs = localStorage.getItem(CHAT_STORAGE_KEY);
+            if (savedMsgs) {
+                allMessages = JSON.parse(savedMsgs);
+                renderAllChatMessages();
+            }
+            // 绑定聊天事件
+            sendBtn.addEventListener('click', sendChatMessage);
+            msgInput.addEventListener('keydown', (e) => {
+                if (e.key === 'Enter') sendChatMessage();
+            });
+            nicknameBtn.addEventListener('click', changeNickname);
+            clearBtn.addEventListener('click', clearChatHistory);
+            atBtn.addEventListener('click', atUser);
+        }
+
+        // 渲染所有聊天消息
+        function renderAllChatMessages() {
+            chatBox.innerHTML = '';
+            allMessages.forEach(msg => {
+                renderSingleChatMessage(msg);
+            });
+            chatBox.scrollTop = chatBox.scrollHeight;
+        }
+
+        // 渲染单条聊天消息
+        function renderSingleChatMessage(msg) {
+            const msgDiv = document.createElement('div');
+            msgDiv.className = `message ${msg.sender === userNickname ? 'my-message' : ''}`;
+            msgDiv.dataset.msgId = msg.id;
+
+            let contentHtml = `<div class="sender">${msg.sender}</div>`;
+            contentHtml += `<div class="time">${msg.time}</div>`;
+            
+            if (msg.replyTo) {
+                const replyMsg = allMessages.find(m => m.id === msg.replyTo);
+                if (replyMsg) {
+                    contentHtml += `<div class="reply-message">回复@${replyMsg.sender}：${replyMsg.text.substring(0, 20)}${replyMsg.text.length > 20 ? '...' : ''}</div>`;
+                }
+            }
+
+            if (msg.isRecalled) {
+                contentHtml += `<div class="recalled-msg">【${msg.sender}】撤回了一条消息</div>`;
+            } else {
+                contentHtml += `<div class="content">${msg.text || ''}</div>`;
+                if (msg.imgUrl) {
+                    contentHtml += `<img src="${msg.imgUrl}" alt="表白图片">`;
+                }
+            }
+
+            let actionHtml = '<div class="msg-actions">';
+            if (msg.sender === userNickname && !msg.isRecalled) {
+                actionHtml += `<span class="reply-btn" onclick="openReply('${msg.id}', '${msg.sender}')">回复</span>`;
+                const now = Date.now();
+                const msgTime = parseInt(msg.id);
+                const diff = (now - msgTime) / 1000;
+                const isDisabled = diff > RECALL_TIME_LIMIT;
+                actionHtml += `<span class="recall-btn ${isDisabled ? 'disabled' : ''}" onclick="${isDisabled ? '' : `recallMessage('${msg.id}')`}">撤回</span>`;
+            }
+            actionHtml += '</div>';
+            contentHtml += actionHtml;
+
+            msgDiv.innerHTML = contentHtml;
+            chatBox.appendChild(msgDiv);
+        }
+
+        // 保存聊天消息到本地
+        function saveChatMessages() {
+            localStorage.setItem(CHAT_STORAGE_KEY, JSON.stringify(allMessages));
+        }
+
+        // 发送聊天消息
+        function sendChatMessage() {
+            const text = msgInput.value.trim();
+            const file = fileInput.files[0];
+            if (!text && !file) return;
+
+            const msgId = Date.now().toString();
+            let imgUrl = '';
+            if (file) {
+                imgUrl = URL.createObjectURL(file);
+            }
+
+            const messageObj = {
+                id: msgId,
+                sender: userNickname,
+                text: text,
+                imgUrl: imgUrl,
+                time: getCurrentTime(false),
+                replyTo: replyTarget,
+                isRecalled: false
+            };
+
+            allMessages.push(messageObj);
+            saveChatMessages();
+            renderAllChatMessages();
+            closeReply();
+            msgInput.value = '';
+            fileInput.value = '';
+        }
+
+        // 修改昵称
+        function changeNickname() {
+            const newNickname = nicknameInput.value.trim();
+            if (newNickname) {
+                userNickname = newNickname;
+                nicknameInput.value = '';
+                alert(`昵称已修改为：${userNickname}`);
+                renderAllChatMessages();
+            }
+        }
+
+        // 清空聊天记录
+        function clearChatHistory() {
+            if (confirm('确定要清空所有聊天记录吗？此操作不可恢复！')) {
+                allMessages = [];
+                localStorage.removeItem(CHAT_STORAGE_KEY);
+                chatBox.innerHTML = '';
+            }
+        }
+
+        // @用户
+        function atUser() {
+            if (allMessages.length === 0) {
+                alert('暂无用户可@');
+                return;
+            }
+            const senders = [...new Set(allMessages.map(msg => msg.sender))];
+            const atUser = prompt('请选择要@的用户：\n' + senders.join('\n'));
+            if (atUser && senders.includes(atUser)) {
+                msgInput.value = `@${atUser} ` + msgInput.value;
+                msgInput.focus();
+            }
+        }
+
+        // 打开回复
+        function openReply(msgId, sender) {
+            replyTarget = msgId;
+            replyTargetSpan.textContent = sender;
+            replyMask.style.display = 'block';
+            msgInput.focus();
+        }
+
+        // 关闭回复
+        function closeReply() {
+            replyTarget = null;
+            replyMask.style.display = 'none';
+            replyTargetSpan.textContent = '';
+        }
+
+        // 撤回消息
+        function recallMessage(msgId) {
+            const msgIndex = allMessages.findIndex(m => m.id === msgId);
+            if (msgIndex > -1) {
+                allMessages[msgIndex].isRecalled = true;
+                saveChatMessages();
+                renderAllChatMessages();
+            }
+        }
+
+        // ===================== 表白墙功能 =====================
+        // 初始化表白墙
+        function initWall() {
+            const savedNotes = localStorage.getItem(NOTE_STORAGE_KEY);
+            if (savedNotes) {
+                allNotes = JSON.parse(savedNotes);
+                // 按时间倒序排序
+                allNotes.sort((a, b) => b.timeStamp - a.timeStamp);
+                renderAllNotes();
+            }
+        }
+
+        // 渲染所有便签
+        function renderAllNotes(notes = allNotes) {
+            wallContent.innerHTML = '';
+            notes.forEach(note => {
+                const noteCard = document.createElement('div');
+                noteCard.className = 'note-card';
+                // 拼接图片标签（有图片才显示）
+                const imgHtml = note.imgBase64 ? `<img class="note-img" src="${note.imgBase64}" alt="便签图片">` : '';
+                noteCard.innerHTML = `
+                    <div class="note-author">${note.author}</div>
+                    <div class="note-content">${note.content}</div>
+                    ${imgHtml}
+                    <div class="note-time">${note.time}</div>
+                    <span class="note-delete" onclick="deleteNote('${note.id}')">删除</span>
+                `;
+                wallContent.appendChild(noteCard);
+            });
+        }
+
+        // 便签图片预览
+        function previewNoteImg(e) {
+            const file = e.target.files[0];
+            if (!file || !file.type.startsWith('image/')) {
+                notePreview.style.display = 'none';
+                noteImgBase64 = '';
+                return;
+            }
+            // 限制图片大小为5MB
+            const maxSize = 5 * 1024 * 1024;
+            if (file.size > maxSize) {
+                alert('图片大小不能超过5MB！');
+                noteFileInput.value = '';
+                notePreview.style.display = 'none';
+                noteImgBase64 = '';
+                return;
+            }
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                notePreview.src = e.target.result;
+                notePreview.style.display = 'block';
+                noteImgBase64 = e.target.result; // 保存Base64编码
+            }
+            reader.readAsDataURL(file);
+        }
+
+        // 发布便签
+        function publishNote() {
+            const content = noteInput.value.trim();
+            if (!content) {
+                alert('请输入表白内容！');
+                return;
+            }
+            const timeStamp = Date.now();
+            const noteObj = {
+                id: timeStamp.toString(),
+                author: userNickname,
+                content: content,
+                imgBase64: noteImgBase64, // 存储图片Base64
+                time: getCurrentTime(true),
+                timeStamp: timeStamp
+            };
+            allNotes.unshift(noteObj); // 新增便签放在最前面
+            saveNotesToStorage();
+            renderAllNotes();
+            // 重置表单和预览
+            noteInput.value = '';
+            noteFileInput.value = '';
+            notePreview.style.display = 'none';
+            noteImgBase64 = '';
+        }
+
+        // 删除便签
+        function deleteNote(noteId) {
+            if (confirm('确定要删除这条便签吗？此操作不可恢复！')) {
+                allNotes = allNotes.filter(note => note.id !== noteId);
+                saveNotesToStorage();
+                renderAllNotes();
+            }
+        }
+
+        // 搜索便签
+        function searchNotes() {
+            const keyword = searchInput.value.trim().toLowerCase();
+            if (!keyword) {
+                renderAllNotes();
+                return;
+            }
+            const filteredNotes = allNotes.filter(note => {
+                return note.content.toLowerCase().includes(keyword) || note.author.toLowerCase().includes(keyword);
+            });
+            renderAllNotes(filteredNotes);
+        }
+
+        // 保存便签到本地
+        function saveNotesToStorage() {
+            localStorage.setItem(NOTE_STORAGE_KEY, JSON.stringify(allNotes));
+        }
+
+        // ===================== 工具函数 =====================
+        // 获取当前时间（isFull为true时显示完整年月日时分秒，false仅时分秒）
+        function getCurrentTime(isFull = false) {
+            const now = new Date();
+            const year = now.getFullYear();
+            const month = (now.getMonth() + 1).toString().padStart(2, '0');
+            const day = now.getDate().toString().padStart(2, '0');
+            const hour = now.getHours().toString().padStart(2, '0');
+            const minute = now.getMinutes().toString().padStart(2, '0');
+            const second = now.getSeconds().toString().padStart(2, '0');
+            return isFull ? `${year}-${month}-${day} ${hour}:${minute}:${second}` : `${hour}:${minute}:${second}`;
+        }
+
+        // 启动初始化
+        init();
+    </script>
+</body>
+</html>
